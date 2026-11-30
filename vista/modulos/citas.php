@@ -21,7 +21,7 @@
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label class="form-label" for="cedulaCliente">Cliente</label>
-                        <div class="input-group">
+                        <div class="input-group cita-campo-ancho">
                             <select class="form-select" id="cedulaCliente" name="cedulaCliente" required>
                                 <option value="">Seleccione un cliente</option>
                             </select>
@@ -33,7 +33,7 @@
 
                     <div class="col-md-6">
                         <label class="form-label" for="cedulaEsteticista">Esteticista</label>
-                        <div class="input-group">
+                        <div class="input-group cita-campo-ancho">
                             <select class="form-select" id="cedulaEsteticista" name="cedulaEsteticista" required>
                                 <option value="">Seleccione un esteticista</option>
                             </select>
@@ -47,7 +47,7 @@
                 <div class="row g-3 mt-1">
                     <div class="col-md-6">
                         <label class="form-label" for="fecha_cita">Fecha</label>
-                        <input class="form-control" type="date" id="fecha_cita" name="fecha_cita" required>
+                        <input class="form-control cita-campo-ancho" type="date" id="fecha_cita" name="fecha_cita" required>
                         <div class="invalid-feedback">La fecha no puede ser anterior a hoy.</div>
                     </div>
 
@@ -90,6 +90,7 @@
                             <th scope="col">Fecha</th>
                             <th scope="col">Hora</th>
                             <th scope="col">Servicios</th>
+                            <th scope="col">Precio (Bs)</th>
                             <th scope="col">Estado</th>
                             <th scope="col" class="text-nowrap">Acciones</th>
                         </tr>

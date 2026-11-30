@@ -13,6 +13,28 @@ class Proveedor extends Conexion {
     private $telefono;
     private $correo;
 
+    public function __construct()
+    {
+        parent::__construct();
+
+        $consulta = $this->pdo->query(
+            "SELECT CHARACTER_MAXIMUM_LENGTH
+             FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE()
+               AND TABLE_NAME = 'proveedor'
+               AND COLUMN_NAME = 'correo'"
+        );
+        $longitudCorreo = $consulta->fetchColumn();
+        if ($longitudCorreo === false) {
+            throw new RuntimeException('No se encontró la columna de correo en la tabla de proveedores.');
+        }
+        if ((int) $longitudCorreo < 254) {
+            $this->pdo->exec(
+                'ALTER TABLE proveedor MODIFY correo VARCHAR(254) NOT NULL'
+            );
+        }
+    }
+
     function set_idProveedor($valor) {
         $this->idProveedor = $valor;
     }

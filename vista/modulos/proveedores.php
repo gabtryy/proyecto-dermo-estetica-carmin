@@ -25,7 +25,7 @@
                 >
                     <thead>
                         <tr>
-                            <th scope="col">RIF</th>
+                            <th scope="col" class="text-nowrap" style="min-width: 9rem">RIF</th>
                             <th scope="col">Nombre del proveedor</th>
                             <th scope="col">Estado</th>
                             <th scope="col">Municipio</th>
@@ -136,7 +136,7 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label" for="correo">Correo</label>
-                            <input class="form-control" type="email" id="correo" name="correo" maxlength="30" autocomplete="off" required>
+                            <input class="form-control" type="email" id="correo" name="correo" maxlength="254" autocomplete="off" required>
                             <span class="form-text text-danger" id="scorreo"></span>
                         </div>
                     </div>

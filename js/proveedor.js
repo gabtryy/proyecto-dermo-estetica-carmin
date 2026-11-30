@@ -40,8 +40,12 @@ function renderTabla(lista) {
             item.rif, item.nombreProveedor, item.estadoDirProveedor,
             item.municipioDirProveedor, item.parroquiaDirProveedor,
             item.telefono, item.correo
-        ].forEach(function (valor) {
-            $fila.append($('<td>').text(valor || ''));
+        ].forEach(function (valor, indice) {
+            var $celda = $('<td>').text(valor || '');
+            if (indice === 0) {
+                $celda.addClass('text-nowrap');
+            }
+            $fila.append($celda);
         });
         $fila.append($('<td>').addClass('text-nowrap').append(
             $('<button>').attr({
@@ -173,8 +177,8 @@ $(document).ready(function () {
                 return 'Ingresa 7 dígitos después del prefijo seleccionado.';
             }
         }
-        if (campo === 'correo' && (!valor || valor.length > 30 || document.getElementById('correo').validity.typeMismatch)) {
-            return 'Ingresa un correo válido de hasta 30 caracteres.';
+        if (campo === 'correo' && (!valor || valor.length > 254 || document.getElementById('correo').validity.typeMismatch)) {
+            return 'Ingresa un correo válido de hasta 254 caracteres.';
         }
         return '';
     }

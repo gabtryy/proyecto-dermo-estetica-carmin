@@ -138,7 +138,7 @@ function consultar() {
         $tbody.empty();
 
         if (!lista.length) {
-            $tbody.append('<tr><td colspan="7" class="text-center text-muted">Sin registros</td></tr>');
+            $tbody.append('<tr><td colspan="8" class="text-center text-muted">Sin registros</td></tr>');
             return;
         }
 
@@ -150,6 +150,13 @@ function consultar() {
             $fila.append($('<td>').text(item.fecha_cita || ''));
             $fila.append($('<td>').text(item.hora || ''));
             $fila.append($('<td>').text(item.servicios || 'Sin servicios'));
+            var precioCita = item.precioCita === null || item.precioCita === ''
+                ? (estado === 'pendiente' ? 'Tasa no registrada' : '—')
+                : 'Bs ' + Number(item.precioCita).toLocaleString('es-VE', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            $fila.append($('<td>').text(precioCita));
             $fila.append($('<td>').append(
                 $('<span>').addClass('badge ' + ({
                     finalizada: 'text-bg-success',
@@ -185,7 +192,7 @@ function consultar() {
             $tbody.append($fila);
         });
     }, function () {
-        $('#resultadoconsulta').html('<tr><td colspan="7" class="text-center text-danger">No se pudo consultar las citas.</td></tr>');
+        $('#resultadoconsulta').html('<tr><td colspan="8" class="text-center text-danger">No se pudo consultar las citas.</td></tr>');
     });
 }
 
@@ -248,7 +255,7 @@ $(document).ready(function () {
         Swal.fire({
             title: '¿Marcar cita como ' + etiquetas[estado] + '?',
             text: estado === 'finalizada'
-                ? 'Se descontarán del inventario los insumos usados por los servicios de esta cita.'
+                ? 'Se guardará el precio calculado con los precios y la tasa de hoy, y se descontarán los insumos.'
                 : 'Confirma que deseas actualizar el estado de esta cita.',
             icon: 'question',
             showCancelButton: true,

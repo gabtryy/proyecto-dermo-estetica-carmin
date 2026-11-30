@@ -62,9 +62,18 @@ if ($accion !== '') {
                 echo json_encode(['ok' => false, 'mensaje' => 'Debe indicar un cliente.']);
                 break;
             }
-            $modelo->set_cedulaCliente($cedulaCliente);
-            $datos = $modelo->listarPorCliente();
-            echo json_encode(['ok' => true, 'data' => $datos]);
+            try {
+                $modelo->set_cedulaCliente($cedulaCliente);
+                $datos = $modelo->listarPorCliente();
+                echo json_encode(['ok' => true, 'data' => $datos]);
+            } catch (Throwable $e) {
+                error_log('No se pudo consultar la ficha clínica del cliente: ' . $e->getMessage());
+                http_response_code(500);
+                echo json_encode([
+                    'ok' => false,
+                    'mensaje' => 'No se pudo cargar la información clínica del cliente.',
+                ]);
+            }
             break;
 
         case 'incluir':

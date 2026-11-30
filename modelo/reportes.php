@@ -39,6 +39,8 @@ class Reportes extends Conexion
     {
         $sql = "SELECT c.idCita, c.fecha_cita, c.hora_cita,
                        cl.nombreCliente, e.nombreEsteticista, c.estado_cita,
+                       CASE WHEN LOWER(c.estado_cita) = 'pagada'
+                            THEN c.precioCita ELSE NULL END AS monto_pagado,
                        GROUP_CONCAT(s.nombreServicio ORDER BY s.nombreServicio SEPARATOR ', ') AS servicios
                 FROM citas c
                 LEFT JOIN cliente cl ON cl.cedulaCliente = c.cedulaCliente
@@ -47,7 +49,7 @@ class Reportes extends Conexion
                 LEFT JOIN servicio s ON s.idServicio = dc.idServicio
                 WHERE c.fecha_cita BETWEEN :fechaInicio AND :fechaFin
                 GROUP BY c.idCita, c.fecha_cita, c.hora_cita, cl.nombreCliente,
-                         e.nombreEsteticista, c.estado_cita
+                         e.nombreEsteticista, c.estado_cita, c.precioCita
                 ORDER BY c.fecha_cita DESC, c.hora_cita DESC";
 
         $stmt = $this->pdo->prepare($sql);

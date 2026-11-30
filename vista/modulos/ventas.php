@@ -25,6 +25,7 @@
                             <th>Productos</th>
                             <th>Total (Bs)</th>
                             <th>Pago</th>
+                            <th>Referencia</th>
                             <th>Monto pagado (Bs)</th>
                             <th>Acciones</th>
                         </tr>

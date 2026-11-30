@@ -17,7 +17,7 @@ $rolUsuario = $_SESSION['nivel'];
         <link rel="stylesheet" href="vendor/datatables/css/dataTables.bootstrap5.min.css">
     <?php endif; ?>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/layout.css?v=2">
+    <link rel="stylesheet" href="css/layout.css?v=8">
     <?php if ($paginaActual === 'home'): ?>
         <link rel="stylesheet" href="css/home.css">
     <?php endif; ?>

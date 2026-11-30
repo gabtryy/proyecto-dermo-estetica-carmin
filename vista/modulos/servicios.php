@@ -19,7 +19,7 @@
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table
-                    class="table table-striped table-hover table-bordered align-middle mb-0"
+                    class="table table-striped table-hover table-bordered align-middle mb-0 servicios-table"
                     id="tablausuarios"
                     aria-describedby="tabla-clientes-desc"
                 >
@@ -29,7 +29,7 @@
                             <th scope="col">Precio actual (Bs) / Base (USD)</th>
                             <th scope="col">Insumos</th>
                             <th scope="col">Descripción</th>
-                            <th scope="col" class="text-nowrap" style="width: 1%">Acciones</th>
+                            <th scope="col" class="text-nowrap">Acciones</th>
                         </tr>
                     </thead>
                     <tbody id="resultadoconsulta">

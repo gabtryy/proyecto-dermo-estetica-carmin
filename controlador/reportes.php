@@ -32,6 +32,7 @@ $columnasPorTipo = [
         'nombreEsteticista' => 'Esteticista',
         'servicios' => 'Servicios',
         'estado_cita' => 'Estado',
+        'monto_pagado' => 'Monto pagado (Bs)',
     ],
 ];
 

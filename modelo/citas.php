@@ -11,6 +11,24 @@ class Citas extends Conexion
     private $hora;
     private $servicios = [];
 
+    public function __construct()
+    {
+        parent::__construct();
+
+        $consulta = $this->pdo->query(
+            "SELECT COLUMN_NAME
+             FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE()
+               AND TABLE_NAME = 'citas'
+               AND COLUMN_NAME = 'precioCita'"
+        );
+        if ($consulta->fetchColumn() === false) {
+            $this->pdo->exec(
+                'ALTER TABLE citas ADD COLUMN precioCita DECIMAL(12,2) DEFAULT NULL'
+            );
+        }
+    }
+
     public function set_idCita($valor) { $this->idCita = $valor; }
     public function set_cedulaCliente($valor) { $this->cedulaCliente = $valor; }
     public function set_cedulaEsteticista($valor) { $this->cedulaEsteticista = $valor; }
@@ -97,6 +115,24 @@ class Citas extends Conexion
                            c.fecha_cita,
                            c.hora_cita AS hora,
                            c.estado_cita,
+                           CASE
+                               WHEN LOWER(COALESCE(c.estado_cita, 'pendiente')) = 'pendiente'
+                               THEN COALESCE(c.precioCita, (
+                                   SELECT SUM(ROUND(s2.precio * (
+                                       SELECT tm.monto_tasa
+                                       FROM tasa_moneda tm
+                                       INNER JOIN moneda m ON m.id_moneda = tm.id_moneda
+                                       WHERE LOWER(m.nombre_moneda) IN ('dólar', 'dolar')
+                                         AND tm.fecha_tasa = CURDATE()
+                                       ORDER BY tm.id_tasa DESC
+                                       LIMIT 1
+                                   ), 2))
+                                   FROM detalle_citas dc2
+                                   INNER JOIN servicio s2 ON s2.idServicio = dc2.idServicio
+                                   WHERE dc2.idCita = c.idCita
+                               ))
+                               ELSE c.precioCita
+                           END AS precioCita,
                            GROUP_CONCAT(s.nombreServicio SEPARATOR ', ') AS servicios,
                            GROUP_CONCAT(s.idServicio SEPARATOR ',') AS idsServicios
                     FROM citas c
@@ -105,7 +141,7 @@ class Citas extends Conexion
                     LEFT JOIN detalle_citas dc ON dc.idCita = c.idCita
                     LEFT JOIN servicio s ON s.idServicio = dc.idServicio
                     GROUP BY c.idCita, cl.nombreCliente, e.nombreEsteticista, c.fecha_cita,
-                             c.hora_cita, c.estado_cita
+                             c.hora_cita, c.estado_cita, c.precioCita
                     ORDER BY c.fecha_cita DESC, c.hora_cita DESC";
 
             $stmt = $this->pdo->query($sql);
@@ -353,6 +389,7 @@ class Citas extends Conexion
                     return ['ok' => false, 'mensaje' => 'Primero marca la cita como finalizada para poder pagarla.'];
                 }
                 if ($nuevoEstado === 'finalizada') {
+                    $precioCita = $this->calcularPrecioCita($idCita);
                     $errorInsumos = $this->descontarInsumosCita($idCita);
                     if ($errorInsumos !== null) {
                         $this->pdo->rollBack();
@@ -367,15 +404,33 @@ class Citas extends Conexion
                 return ['ok' => false, 'mensaje' => 'La transición de estado solicitada no es válida.'];
             }
 
-            $actualizar = $this->pdo->prepare(
-                "UPDATE citas SET estado_cita = :estado WHERE idCita = :idCita"
-            );
-            $actualizar->execute([
-                ':estado' => $nuevoEstado,
-                ':idCita' => $idCita,
-            ]);
+            if ($nuevoEstado === 'finalizada') {
+                $actualizar = $this->pdo->prepare(
+                    "UPDATE citas
+                     SET estado_cita = :estado, precioCita = :precioCita
+                     WHERE idCita = :idCita"
+                );
+                $actualizar->execute([
+                    ':estado' => $nuevoEstado,
+                    ':precioCita' => $precioCita,
+                    ':idCita' => $idCita,
+                ]);
+            } else {
+                $actualizar = $this->pdo->prepare(
+                    "UPDATE citas SET estado_cita = :estado WHERE idCita = :idCita"
+                );
+                $actualizar->execute([
+                    ':estado' => $nuevoEstado,
+                    ':idCita' => $idCita,
+                ]);
+            }
             $this->pdo->commit();
-            return ['ok' => true, 'mensaje' => 'Estado de la cita actualizado correctamente.'];
+            return [
+                'ok' => true,
+                'mensaje' => $nuevoEstado === 'finalizada'
+                    ? 'Cita finalizada. Precio guardado: Bs ' . number_format($precioCita, 2, ',', '.')
+                    : 'Estado de la cita actualizado correctamente.',
+            ];
         } catch (Throwable $e) {
             if ($this->pdo->inTransaction()) {
                 $this->pdo->rollBack();
@@ -388,6 +443,41 @@ class Citas extends Conexion
                     : 'No se pudo actualizar el estado de la cita.',
             ];
         }
+    }
+
+    private function calcularPrecioCita(int $idCita): float
+    {
+        $tasaStmt = $this->pdo->query(
+            "SELECT tm.monto_tasa
+             FROM tasa_moneda tm
+             INNER JOIN moneda m ON m.id_moneda = tm.id_moneda
+             WHERE LOWER(m.nombre_moneda) IN ('dólar', 'dolar')
+               AND tm.fecha_tasa = CURDATE()
+             ORDER BY tm.id_tasa DESC
+             LIMIT 1"
+        );
+        $tasaDolar = $tasaStmt->fetchColumn();
+        if ($tasaDolar === false || (float) $tasaDolar <= 0) {
+            throw new DomainException('Registra la tasa del dólar de hoy antes de finalizar la cita.');
+        }
+
+        $precioStmt = $this->pdo->prepare(
+            "SELECT COUNT(dc.idServicio) AS cantidad,
+                    SUM(ROUND(s.precio * :tasaDolar, 2)) AS total
+             FROM detalle_citas dc
+             INNER JOIN servicio s ON s.idServicio = dc.idServicio
+             WHERE dc.idCita = :idCita"
+        );
+        $precioStmt->execute([
+            ':tasaDolar' => $tasaDolar,
+            ':idCita' => $idCita,
+        ]);
+        $precio = $precioStmt->fetch(PDO::FETCH_ASSOC);
+        if ((int) $precio['cantidad'] === 0 || $precio['total'] === null) {
+            throw new DomainException('La cita debe tener al menos un servicio con precio para poder finalizarse.');
+        }
+
+        return (float) $precio['total'];
     }
 
     private function descontarInsumosCita(int $idCita): ?string

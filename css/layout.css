@@ -180,6 +180,27 @@
             --bs-table-border-color: #eee7f2;
             margin-bottom: 0;
         }
+        .pagina-modulo main .servicios-table {
+            table-layout: fixed;
+        }
+        .pagina-modulo main .servicios-table col:nth-child(1) {
+            width: 24% !important;
+        }
+        .pagina-modulo main .servicios-table col:nth-child(2) {
+            width: 18% !important;
+        }
+        .pagina-modulo main .servicios-table col:nth-child(3) {
+            width: 22% !important;
+        }
+        .pagina-modulo main .servicios-table col:nth-child(4) {
+            width: 24% !important;
+        }
+        .pagina-modulo main .servicios-table col:nth-child(5) {
+            width: auto !important;
+        }
+        .pagina-modulo main .servicios-table > :not(caption) > tr > :nth-child(5) {
+            min-width: 7rem;
+        }
         .pagina-modulo main .table > thead > tr > th {
             padding: 0.85rem 1rem;
             color: #68477a;
@@ -212,6 +233,16 @@
             border-color: #ded4e8;
             border-radius: 0.65rem;
             background-color: #ffffff;
+        }
+        .pagina-modulo main #hora,
+        .pagina-modulo main #editar-hora {
+            max-width: 14rem;
+        }
+        .pagina-modulo main .cita-campo-ancho {
+            max-width: 36rem;
+        }
+        .pagina-modulo main #fecha_cita {
+            max-width: 24rem;
         }
         .pagina-modulo main textarea.form-control {
             min-height: auto;

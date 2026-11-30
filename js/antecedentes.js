@@ -106,6 +106,12 @@ function cargarAntecedentesCliente(cedulaCliente) {
                 $('.tipo-check[value="' + tipoId + '"]').prop('checked', true);
                 $('.descripcion-tipo[data-id="' + tipoId + '"]').val(item.descripcion_antecedente || '');
             });
+        },
+        fail: function(xhr) {
+            var mensaje = xhr.responseJSON && xhr.responseJSON.mensaje
+                ? xhr.responseJSON.mensaje
+                : 'No se pudo cargar la información clínica del cliente.';
+            Swal.fire('Error', mensaje, 'error');
         }
     });
 }
@@ -120,6 +126,13 @@ function renderTabla(lista) {
     }
 
     lista.forEach(function(item) {
+        var $ver = $('<button type="button" title="Ver ficha clínica" aria-label="Ver ficha clínica">')
+            .attr({
+                'data-cedula-cliente': item.cedulaCliente,
+                'data-nombre-cliente': item.nombreCliente || item.cedulaCliente
+            })
+            .addClass('btn btn-sm btn-outline-primary btn-ver-detalle me-1')
+            .append('<i class="fas fa-eye"></i>');
         var $editar = $('<button type="button" title="Modificar ficha clínica">')
             .attr('data-cedula-cliente', item.cedulaCliente)
             .addClass('btn btn-sm btn-purple btn-editar')
@@ -131,7 +144,30 @@ function renderTabla(lista) {
         $tbody.append($('<tr>')
             .append($('<td>').text(item.nombreCliente || item.cedulaCliente))
             .append($('<td>').text(item.enfermedades || ''))
-            .append($('<td>').addClass('text-nowrap').append($editar, ' ', $eliminar)));
+            .append($('<td>').addClass('text-nowrap').append($ver, $editar, ' ', $eliminar)));
+    });
+}
+
+function renderDetalleAntecedentes(lista) {
+    var $contenedor = $('#detalleAntecedentes').empty();
+    if (!lista.length) {
+        $contenedor.append(
+            $('<div>').addClass('text-muted').text('No hay información clínica registrada para este cliente.')
+        );
+        return;
+    }
+
+    lista.forEach(function(item) {
+        var $detalle = $('<div>').addClass('border rounded p-3 mb-2 bg-light');
+        $detalle.append(
+            $('<h3>').addClass('h6 fw-semibold mb-2').text(item.nom_tipo_antecedente || 'Antecedente')
+        );
+        $detalle.append(
+            $('<p>').addClass('mb-0 text-break')
+                .css('white-space', 'pre-wrap')
+                .text(item.descripcion_antecedente || 'Sin descripción registrada.')
+        );
+        $contenedor.append($detalle);
     });
 }
 
@@ -183,6 +219,45 @@ $(document).ready(function () {
                         Swal.fire('Error', 'No se pudo comunicarse con el servidor.', 'error');
                     }
                 });
+            }
+        });
+    });
+
+    $('#resultadoconsulta').on('click', '.btn-ver-detalle', function () {
+        var cedulaCliente = $(this).attr('data-cedula-cliente');
+        if (!cedulaCliente) return;
+
+        $('#detalleNombreCliente').text($(this).attr('data-nombre-cliente') || cedulaCliente);
+        $('#detalleAntecedentes').empty().append(
+            $('<div>').addClass('text-muted').text('Cargando información clínica...')
+        );
+        bootstrap.Modal.getOrCreateInstance(
+            document.getElementById('modalDetalleAntecedente')
+        ).show();
+
+        var datos = new FormData();
+        datos.append('accion', 'antecedentesCliente');
+        datos.append('cedulaCliente', cedulaCliente);
+        enviaAjax({
+            datos: datos,
+            done: function(resp) {
+                if (!resp?.ok) {
+                    $('#detalleAntecedentes').empty().append(
+                        $('<div>').addClass('alert alert-danger').text(
+                            resp?.mensaje || 'No se pudo cargar la información clínica del cliente.'
+                        )
+                    );
+                    return;
+                }
+                renderDetalleAntecedentes(resp.data || []);
+            },
+            fail: function(xhr) {
+                var mensaje = xhr.responseJSON && xhr.responseJSON.mensaje
+                    ? xhr.responseJSON.mensaje
+                    : 'No se pudo cargar la información clínica del cliente.';
+                $('#detalleAntecedentes').empty().append(
+                    $('<div>').addClass('alert alert-danger').text(mensaje)
+                );
             }
         });
     });

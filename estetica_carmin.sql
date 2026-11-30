@@ -1,21 +1,16 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.1
+-- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 18-11-2026 a las 03:18:04
--- Versión del servidor: 10.4.32-MariaDB
--- Versión de PHP: 8.2.12
+-- Tiempo de generación: 30-11-2026 a las 21:26:36
+-- Versión del servidor: 10.11.16-MariaDB
+-- Versión de PHP: 8.3.36
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
 SET time_zone = "+00:00";
 
-CREATE TABLE `sistema_migraciones` (
-  `clave` varchar(64) NOT NULL,
-  `aplicada_en` datetime NOT NULL,
-  PRIMARY KEY (`clave`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -44,11 +39,16 @@ CREATE TABLE `antecedentes` (
 --
 
 INSERT INTO `antecedentes` (`id_antecedente`, `cedulaCliente`, `id_tipo_antecedente`, `descripcion_antecedente`) VALUES
-(47, 14222333, 1, ''),
-(48, 15333444, 1, ''),
-(49, 15333444, 4, ''),
-(50, 15333444, 3, ''),
-(51, 15333444, 2, '');
+(52, 20891537, 1, 'Alergia leve a fragancias sintéticas en cremas faciales y sensibilidad tópica al ácido glicólico en concentraciones altas.'),
+(53, 20891537, 4, 'Rinoplastia funcional realizada hace 14 meses, completamente cicatrizada y sin complicaciones.'),
+(54, 20891537, 3, 'Dermatitis seborreica leve ocasional en zona T y tendencia a la deshidratación cutánea por exposición solar.'),
+(55, 20891537, 2, 'Limpiezas faciales profundas bimestrales y dos sesiones de hidratación con ácido hialurónico hace 6 meses.'),
+(58, 25843912, 4, 'Extracción de quiste sebáceo pequeño en región malar hace 1 año.'),
+(59, 25843912, 3, 'Acné adulto leve de origen hormonal y tendencia a hiperpigmentación postinflamatoria.'),
+(60, 25843912, 2, 'Tres sesiones de Dermapen (microneedling) y uso domiciliario de retinoides tópicos suspendido hace 1 mes.'),
+(63, 31803567, 1, ''),
+(64, 27508163, 1, 'Intolerancia a conservantes (parabenos) y reacción alérgica leve a la lidocaína tópica.'),
+(65, 27508163, 3, 'Rosácea grado I controlada, tendencia al enrojecimiento facial ante cambios de temperatura.');
 
 -- --------------------------------------------------------
 
@@ -80,20 +80,28 @@ CREATE TABLE `citas` (
   `cedulaCliente` int(11) DEFAULT NULL,
   `hora_cita` time NOT NULL,
   `fecha_cita` date NOT NULL,
-  `estado_cita` varchar(50) DEFAULT NULL
+  `estado_cita` varchar(50) DEFAULT NULL,
+  `precioCita` decimal(12,2) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Volcado de datos para la tabla `citas`
 --
 
-INSERT INTO `citas` (`idCita`, `cedulaEsteticista`, `cedulaCliente`, `hora_cita`, `fecha_cita`, `estado_cita`) VALUES
-(1, 87654321, 23456789, '10:00:00', '2026-06-22', 'Confirmada'),
-(8, 98765432, NULL, '19:27:00', '2026-09-25', 'pendiente'),
-(9, 76543210, NULL, '22:32:00', '2026-09-22', 'pendiente'),
-(11, 76543210, 14222333, '12:03:00', '2026-10-24', 'pendiente'),
-(12, 98765432, NULL, '23:57:00', '2026-11-19', 'pendiente'),
-(15, 98765432, NULL, '19:42:00', '2026-11-20', 'pendiente');
+INSERT INTO `citas` (`idCita`, `cedulaEsteticista`, `cedulaCliente`, `hora_cita`, `fecha_cita`, `estado_cita`, `precioCita`) VALUES
+(20, 32687826, 13629401, '09:23:00', '2026-11-29', 'pagada', 49367.00),
+(21, 19344534, 20891537, '08:20:00', '2026-12-02', 'finalizada', 29620.20),
+(22, 32687826, 13629401, '08:26:00', '2026-11-29', 'pagada', 64177.10),
+(23, 19344534, 25843912, '12:00:00', '2026-11-29', 'cancelada', NULL),
+(24, 19344534, 20891537, '12:35:00', '2026-11-30', 'cancelada', NULL),
+(25, 32687826, 31803567, '14:20:00', '2026-12-09', 'pendiente', NULL),
+(26, 19344534, 20891537, '16:21:00', '2026-12-05', 'pendiente', NULL),
+(27, 19344534, 20891537, '15:22:00', '2026-12-02', 'pendiente', NULL),
+(28, 32687826, 25843912, '09:27:00', '2026-12-02', 'pendiente', NULL),
+(29, 19344534, 31803567, '22:19:00', '2026-12-02', 'pendiente', NULL),
+(30, 32687826, 13629401, '14:24:00', '2026-12-03', 'pendiente', NULL),
+(31, 19344534, 31803567, '12:29:00', '2026-12-04', 'pendiente', NULL),
+(32, 32687826, 20891537, '15:25:00', '2027-01-04', 'pendiente', NULL);
 
 -- --------------------------------------------------------
 
@@ -115,10 +123,14 @@ CREATE TABLE `cliente` (
 --
 
 INSERT INTO `cliente` (`cedulaCliente`, `nombreCliente`, `fechaNacimiento`, `estadoDirCliente`, `municipioDirCliente`, `parroquiaDirCliente`) VALUES
-(14222333, 'Gabriel Pérez', '2001-05-14', 'Distrito Capital', 'Libertador', 'El Recreo'),
-(15333444, 'José Silva', '1998-11-23', 'Miranda', 'Chacao', 'Chacao'),
-(16444555, 'Leomar Bastidas', '1996-03-30', 'Aragua', 'Girardot', 'Joaquín Crespo'),
-(23456789, 'Laura Valentina Gómez', '1995-08-19', 'Distrito Capital', 'Libertador', 'Altagracia');
+(13629401, 'Carlos Alberto Peña Montilla', '1978-05-09', 'Lara', 'Palavecino', 'José Gregorio Bastidas'),
+(16735890, 'Luis Fernando Rojas Uzcátegui', '1987-02-11', 'Lara', 'Jiménez', 'Juan Bautista Rodríguez'),
+(19472605, 'Andrés Eduardo Silva Castellanos', '1988-11-22', 'Lara', 'Simón Planas', 'Sarare'),
+(20891537, 'Diego Alejandro Vargas Quintero', '1991-04-11', 'Lara', 'Iribarren', 'Juares'),
+(23154728, 'Valeria del Carmen Torres Medina', '1999-11-30', 'Lara', 'Iribarren', 'Concepción'),
+(25843912, 'Camila Valentina Mendoza Ríos', '1997-05-14', 'Lara', 'Jiménez', 'José Bernardo Dorante'),
+(27508163, 'Mariana Isabel Briceño Sequera', '1998-06-05', 'Lara', 'Urdaneta', 'Xaguas'),
+(31803567, 'Juan Carlos Perez Marchan', '2000-06-16', 'Lara', 'Iribarren', 'El Cují');
 
 -- --------------------------------------------------------
 
@@ -132,6 +144,24 @@ CREATE TABLE `detalleproductoservicio` (
   `cantidad` int(11) NOT NULL,
   `rendimiento` int(11) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Volcado de datos para la tabla `detalleproductoservicio`
+--
+
+INSERT INTO `detalleproductoservicio` (`idServicio`, `idProducto`, `cantidad`, `rendimiento`) VALUES
+(7, 9, 1, 10),
+(7, 12, 1, 1),
+(8, 20, 1, 1),
+(10, 8, 1, 1),
+(10, 11, 1, 1),
+(10, 12, 1, 1),
+(10, 13, 1, 1),
+(11, 9, 1, 5),
+(11, 12, 1, 1),
+(11, 13, 1, 1),
+(14, 12, 1, 1),
+(14, 13, 1, 1);
 
 -- --------------------------------------------------------
 
@@ -149,12 +179,22 @@ CREATE TABLE `detalle_citas` (
 --
 
 INSERT INTO `detalle_citas` (`idServicio`, `idCita`) VALUES
-(1, 1),
-(1, 8),
-(1, 9),
-(2, 9),
-(2, 11),
-(2, 15);
+(7, 21),
+(7, 23),
+(7, 26),
+(7, 27),
+(7, 32),
+(8, 20),
+(8, 29),
+(10, 22),
+(10, 25),
+(10, 28),
+(10, 30),
+(10, 31),
+(11, 20),
+(11, 27),
+(14, 24),
+(14, 26);
 
 -- --------------------------------------------------------
 
@@ -174,8 +214,12 @@ CREATE TABLE `detalle_venta` (
 --
 
 INSERT INTO `detalle_venta` (`idVenta`, `idProducto`, `cantidad`, `precioUnitario`) VALUES
-(1, 3, 3, 19200.00),
-(2, 4, 1, 6727.50);
+(3, 12, 1, 2962.02),
+(3, 13, 1, 4936.70),
+(5, 12, 1, 2962.02),
+(5, 13, 1, 4936.70),
+(6, 12, 1, 2962.02),
+(7, 10, 1, 19746.80);
 
 -- --------------------------------------------------------
 
@@ -200,10 +244,9 @@ CREATE TABLE `diagnostico` (
 --
 
 INSERT INTO `diagnostico` (`idDiagnostico`, `cedulaCliente`, `idPiel`, `fecha_diagnostico`, `frente`, `nariz`, `mejilla_izq`, `mejilla_der`, `menton`) VALUES
-(3, 14222333, 3, '2026-05-10', NULL, NULL, NULL, NULL, NULL),
-(4, 15333444, 5, '2026-05-15', NULL, NULL, NULL, NULL, NULL),
-(5, 16444555, 1, '2026-06-01', NULL, NULL, NULL, NULL, NULL),
-(9, 14222333, 2, '2026-09-10', 'dasda9osinds', 'sin detalle', 'dasdasd', 'sin detalle', 'sin detalle');
+(13, 16735890, 1, '2026-11-29', 'Deshidratación leve, líneas finas', 'Poros cerrados, descamación leve', 'Tirantez, opacidad, piel fina', 'Resequedad, leve rojez', 'Textura áspera, deshidratado'),
+(14, 27508163, 2, '2026-11-29', 'Exceso de sebo, brillo', 'Puntos negros, poros dilatados', 'Brillo leve, poros visibles', 'Brillo leve, comedones cerrados', 'Brotes activos, grasa'),
+(15, 23154728, 3, '2026-11-29', 'Zona T grasa, brillo', 'Puntos negros, poros dilatados', 'Normal, buena hidratación', 'Normal, leve tirantez', 'Brillo leve, poros visibles');
 
 -- --------------------------------------------------------
 
@@ -246,10 +289,8 @@ CREATE TABLE `esteticista` (
 --
 
 INSERT INTO `esteticista` (`cedulaEsteticista`, `nombreEsteticista`, `correoElectronico`, `idEspecialidad`, `fechaNacimiento`) VALUES
-(32131231, 'sdadasd', 'gabiel@gmail.com', 1, '0000-00-00'),
-(76543210, 'Dra. Carla Bermúdez', 'carla.bermudez@carmin.com', 3, '1991-07-10'),
-(87654321, 'Dra. Elena Rostova', 'elena.rostova@carmin.com', 1, '1988-05-14'),
-(98765432, 'Carlos MendozaA', 'carlos.mendoza@carmin.com', 1, '1992-11-11');
+(19344534, 'Carminis Betancourt', 'carminisbetancourt9@gmail.com', 3, '1989-06-23'),
+(32687826, 'Lorena Carrasquero', 'lorepaocarrasquero12@gmail.com', 1, '2006-11-03');
 
 -- --------------------------------------------------------
 
@@ -315,8 +356,10 @@ CREATE TABLE `pago_venta` (
 --
 
 INSERT INTO `pago_venta` (`id_pago`, `idVenta`, `idMetodoPago`, `id_moneda`, `monto_pagado`, `tasa_cobrada`, `fecha_pago`, `referencia`) VALUES
-(1, 1, 1, 2, 72900.00, 600.0000, '2026-10-06 12:59:00', NULL),
-(2, 2, 1, 2, 26461.50, 299.0000, '2026-11-16 23:51:32', NULL);
+(3, 3, 1, 2, 7898.72, 987.3400, '2026-11-29 11:34:08', '65767576'),
+(5, 5, 4, 2, 7898.72, 987.3400, '2026-11-29 11:34:59', '765786'),
+(6, 6, 1, 2, 2962.02, 987.3400, '2026-11-29 11:35:00', '8676867'),
+(7, 7, 1, 2, 19746.80, 987.3400, '2026-11-29 12:09:01', '45646');
 
 -- --------------------------------------------------------
 
@@ -363,12 +406,14 @@ CREATE TABLE `producto` (
 --
 
 INSERT INTO `producto` (`idProducto`, `nombreProducto`, `marca`, `precioCosto`, `precioProducto`, `idProveedor`, `cantidadActual`, `id_tipo`) VALUES
-(2, 'Sérum de Ácido Hialurónico', 'La Roche-Posay', 0, 38.00, 3, 25, 1),
-(3, 'Protector Solar FPS 50+ toque seco', 'Isdin', 0, 32.00, 3, 47, 1),
-(4, 'Crema Hidratante Intensiva', 'CeraVe', 0, 22.50, 3, 29, 2);
-
-INSERT INTO `sistema_migraciones` (`clave`, `aplicada_en`) VALUES
-('precios_catalogo_usd', NOW());
+(8, 'Ungüento hidratante con vitaminas A y D', 'health and beyon', 0, 20.00, 6, 28.000000, 3),
+(9, 'Limpiador Facial en Gel', 'NaturaDerma Lab', 0, 10.00, 6, 9.700000, 3),
+(10, 'Protector Solar Fluido Invisible FPS 50+', 'SolisCare', 0, 20.00, 7, 19.000000, 1),
+(11, 'Tónico Exfoliante Concentrado', 'DermaNova', 0, 30.00, 9, 6.000000, 2),
+(12, 'Mascarilla DreamBarrier', 'KoraVelvet', 0, 3.00, 9, 33.000000, 3),
+(13, 'Agua Micelar Desmaquillante PureCloud', 'Olea Skincare', 0, 5.00, 9, 25.000000, 3),
+(15, 'Peeling Químico Renovador', 'DermaNova', 0, 20.00, 8, 6.000000, 2),
+(20, 'Peeling Exfoliante Bifásico', 'LuminaSkin', 0, 15.00, 6, 8.000000, 2);
 
 -- --------------------------------------------------------
 
@@ -384,7 +429,7 @@ CREATE TABLE `proveedor` (
   `municipioDirProveedor` varchar(100) DEFAULT NULL,
   `parroquiaDirProveedor` varchar(100) DEFAULT NULL,
   `telefono` varchar(12) NOT NULL,
-  `correo` varchar(30) NOT NULL
+  `correo` varchar(254) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -392,9 +437,11 @@ CREATE TABLE `proveedor` (
 --
 
 INSERT INTO `proveedor` (`idProveedor`, `rif`, `nombreProveedor`, `estadoDirProveedor`, `municipioDirProveedor`, `parroquiaDirProveedor`, `telefono`, `correo`) VALUES
-(1, 'J-12345678-9', 'DermoCosméticos Avanzados C.A.', 'Aragua', 'Girardot', 'Joaquín Crespo', '', ''),
-(2, 'J-98765432-1', 'Laboratorios Piel Sana S.A.', 'Distrito Capital', 'El Recreo', 'El Recreo', '', ''),
-(3, 'J-45678901-2', 'Distribuidora BellaPiel C.A.', 'Miranda', 'Sucre', 'Petare', '', '');
+(6, 'J-34342344-3', 'BeautyNow', 'Lara', 'Iribarren', 'Catedral', '04143454453', 'BeautyNow@gmail.com'),
+(7, 'J-43243242-2', 'CBC Belleza Center', 'Lara', 'Jiménez', 'Cuara', '04247635790', 'CBCBellezaCenter@gmail.com'),
+(8, 'J-35477604-6', 'Sofi Medical, C.A', 'Distrito Capital', 'Bolivariano Libertador', 'El Paraíso', '04126564646', 'SofiMedical@gmail.com'),
+(9, 'V-14938048-1', 'Distribuidora Lookss, C.A', 'Barinas', 'Barinas', 'San Silvestre', '04165765387', 'DistribuidoraLookssC.A@gmail.com'),
+(10, 'J-32389603-4', 'Luce Bella Bqto', 'Lara', 'Iribarren', 'Catedral', '04145340878', 'LuceBellaBqto@gmail.com');
 
 -- --------------------------------------------------------
 
@@ -434,10 +481,29 @@ CREATE TABLE `servicio` (
 --
 
 INSERT INTO `servicio` (`idServicio`, `nombreServicio`, `precio`, `descripcion`) VALUES
-(1, 'Limpieza Facial Profunda', 45.00, 'Extracción de impurezas y mascarilla hidratante.'),
-(2, 'Peeling Químico Renovador', 65.00, 'Aplicación de ácidos controlados para renovación celular.'),
-(4, 'Tratamiento Fototerapéutico Anti-Acné', 70.00, 'Uso de luz LED azul combinada con activos reguladores del sebo.'),
-(6, 'Limpieza facial profunda', 100.00, 'limpieza profunda con químicos');
+(7, 'Limpieza Facial Profunda con Hidratación', 30.00, 'Extracción de impurezas y puntos negros mediante vapor de ozono, seguida de mascarilla calmante y sellado hidratante'),
+(8, 'Peeling Químico Renovador', 20.00, 'Aplicación controlada de ácidos dermatológicos para exfoliar capas superficiales de la piel, atenuar manchas y mejorar la textura'),
+(10, 'Hidrolipoclasia', 50.00, 'Masaje terapéutico especializado para reducir la retención de líquidos, desinflamar tejidos y mejorar la circulación.'),
+(11, 'Radiofrecuencia Facial Reafirmante', 30.00, 'Tratamiento no invasivo con calor controlado que tensa la piel, mejora la flacidez y redefine el óvalo facial'),
+(14, 'Dermapen Microneedling Facial', 30.00, 'Terapia de micropunciones que estimula la producción natural de colágeno y elastina para tratar cicatrices de acné y líneas finas');
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `sistema_migraciones`
+--
+
+CREATE TABLE `sistema_migraciones` (
+  `clave` varchar(64) NOT NULL,
+  `aplicada_en` datetime NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Volcado de datos para la tabla `sistema_migraciones`
+--
+
+INSERT INTO `sistema_migraciones` (`clave`, `aplicada_en`) VALUES
+('precios_catalogo_usd', '2026-11-27 22:13:56');
 
 -- --------------------------------------------------------
 
@@ -457,7 +523,9 @@ CREATE TABLE `tasa_moneda` (
 --
 
 INSERT INTO `tasa_moneda` (`id_tasa`, `id_moneda`, `fecha_tasa`, `monto_tasa`) VALUES
-(1, 1, '2026-10-24', 666.0000);
+(7, 1, '2026-11-29', 989.3400),
+(8, 3, '2026-11-29', 1005.0000),
+(9, 1, '2026-11-30', 946.3500);
 
 -- --------------------------------------------------------
 
@@ -476,10 +544,14 @@ CREATE TABLE `telefonocliente` (
 --
 
 INSERT INTO `telefonocliente` (`idTelefonoCliente`, `cedulaCliente`, `numTelefonoCliente`) VALUES
-(1, 23456789, '+584165554433'),
-(3, 14222333, '+584125556677'),
-(4, 15333444, '+584248889900'),
-(5, 16444555, '+584161112233');
+(12, 31803567, '04144654643'),
+(13, 25843912, '04164343244'),
+(14, 19472605, '04144354353'),
+(15, 16735890, '04128686866'),
+(16, 23154728, '04264356880'),
+(17, 13629401, '04165759533'),
+(18, 27508163, '04146576932'),
+(19, 20891537, '04144565644');
 
 -- --------------------------------------------------------
 
@@ -498,10 +570,8 @@ CREATE TABLE `telefonoesteticista` (
 --
 
 INSERT INTO `telefonoesteticista` (`idTelefonoEsteticista`, `cedulaEsteticista`, `numTelefonoEsteticista`) VALUES
-(1, 87654321, '1414141'),
-(2, 98765432, '4324234'),
-(3, 76543210, '+584127778899'),
-(4, 32131231, '1312312');
+(5, 19344534, '04142346865'),
+(6, 32687826, '04262467732');
 
 -- --------------------------------------------------------
 
@@ -514,15 +584,6 @@ CREATE TABLE `telefonoproveedor` (
   `idProveedor` int(11) NOT NULL,
   `numTelefonoProveedor` varchar(20) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Volcado de datos para la tabla `telefonoproveedor`
---
-
-INSERT INTO `telefonoproveedor` (`idTelefonoProveedor`, `idProveedor`, `numTelefonoProveedor`) VALUES
-(1, 1, '+582432223344'),
-(2, 2, '+582129991122'),
-(3, 3, '+582122345678');
 
 -- --------------------------------------------------------
 
@@ -584,8 +645,9 @@ CREATE TABLE `usuario` (
 --
 
 INSERT INTO `usuario` (`cedula`, `rol`, `usuario`, `clave`) VALUES
-(12345678, 1, 'gabriel', '1234'),
+(12345678, 1, 'carminis', '1234'),
 (23456789, 3, 'nica', '1234'),
+(43534543, 3, 'fgdgfdg', 'fdgdfg'),
 (87654321, 2, 'gocho', '1234');
 
 -- --------------------------------------------------------
@@ -605,8 +667,10 @@ CREATE TABLE `venta` (
 --
 
 INSERT INTO `venta` (`idVenta`, `cedulaCliente`, `fechaCompra`) VALUES
-(1, 16444555, '2026-10-06 12:59:00'),
-(2, 14222333, '2026-11-16 23:50:00');
+(3, 20891537, '2026-11-29 11:33:00'),
+(5, 16735890, '2026-11-29 11:34:00'),
+(6, 20891537, '2026-11-29 11:35:00'),
+(7, 13629401, '2026-11-29 12:08:00');
 
 --
 -- Índices para tablas volcadas
@@ -737,6 +801,12 @@ ALTER TABLE `servicio`
   ADD PRIMARY KEY (`idServicio`);
 
 --
+-- Indices de la tabla `sistema_migraciones`
+--
+ALTER TABLE `sistema_migraciones`
+  ADD PRIMARY KEY (`clave`);
+
+--
 -- Indices de la tabla `tasa_moneda`
 --
 ALTER TABLE `tasa_moneda`
@@ -799,7 +869,7 @@ ALTER TABLE `venta`
 -- AUTO_INCREMENT de la tabla `antecedentes`
 --
 ALTER TABLE `antecedentes`
-  MODIFY `id_antecedente` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=52;
+  MODIFY `id_antecedente` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=66;
 
 --
 -- AUTO_INCREMENT de la tabla `categoria`
@@ -811,13 +881,13 @@ ALTER TABLE `categoria`
 -- AUTO_INCREMENT de la tabla `citas`
 --
 ALTER TABLE `citas`
-  MODIFY `idCita` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `idCita` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=33;
 
 --
 -- AUTO_INCREMENT de la tabla `diagnostico`
 --
 ALTER TABLE `diagnostico`
-  MODIFY `idDiagnostico` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+  MODIFY `idDiagnostico` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
 -- AUTO_INCREMENT de la tabla `especialidad`
@@ -841,7 +911,7 @@ ALTER TABLE `moneda`
 -- AUTO_INCREMENT de la tabla `pago_venta`
 --
 ALTER TABLE `pago_venta`
-  MODIFY `id_pago` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id_pago` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT de la tabla `piel`
@@ -853,13 +923,13 @@ ALTER TABLE `piel`
 -- AUTO_INCREMENT de la tabla `producto`
 --
 ALTER TABLE `producto`
-  MODIFY `idProducto` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `idProducto` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
 
 --
 -- AUTO_INCREMENT de la tabla `proveedor`
 --
 ALTER TABLE `proveedor`
-  MODIFY `idProveedor` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `idProveedor` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT de la tabla `rol`
@@ -871,25 +941,25 @@ ALTER TABLE `rol`
 -- AUTO_INCREMENT de la tabla `servicio`
 --
 ALTER TABLE `servicio`
-  MODIFY `idServicio` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `idServicio` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
 -- AUTO_INCREMENT de la tabla `tasa_moneda`
 --
 ALTER TABLE `tasa_moneda`
-  MODIFY `id_tasa` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id_tasa` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT de la tabla `telefonocliente`
 --
 ALTER TABLE `telefonocliente`
-  MODIFY `idTelefonoCliente` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
+  MODIFY `idTelefonoCliente` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
 
 --
 -- AUTO_INCREMENT de la tabla `telefonoesteticista`
 --
 ALTER TABLE `telefonoesteticista`
-  MODIFY `idTelefonoEsteticista` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `idTelefonoEsteticista` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT de la tabla `telefonoproveedor`
@@ -913,7 +983,7 @@ ALTER TABLE `tipo_producto`
 -- AUTO_INCREMENT de la tabla `venta`
 --
 ALTER TABLE `venta`
-  MODIFY `idVenta` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `idVenta` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- Restricciones para tablas volcadas

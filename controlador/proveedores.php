@@ -47,8 +47,8 @@ function validarDatosProveedor(array &$datos): ?string
         return 'El nombre del proveedor debe tener entre 2 y 100 caracteres.';
     }
 
-    if ($datos['correo'] === '' || strlen($datos['correo']) > 30 || !filter_var($datos['correo'], FILTER_VALIDATE_EMAIL)) {
-        return 'Ingrese un correo válido de máximo 30 caracteres.';
+    if ($datos['correo'] === '' || strlen($datos['correo']) > 254 || !filter_var($datos['correo'], FILTER_VALIDATE_EMAIL)) {
+        return 'Ingrese un correo válido de máximo 254 caracteres.';
     }
 
     if ($datos['telefono'] === '') {

@@ -76,4 +76,22 @@
     </div>
 </div>
 
+<div class="modal fade" id="modalDetalleAntecedente" tabindex="-1" aria-labelledby="modalDetalleAntecedenteLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header text-bg-info">
+                <h2 class="modal-title fs-5" id="modalDetalleAntecedenteLabel">Detalle de ficha clínica</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">Cliente: <strong id="detalleNombreCliente"></strong></p>
+                <div id="detalleAntecedentes"></div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <?php require_once("vista/layouts/footer.php"); ?>

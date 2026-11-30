@@ -61,19 +61,15 @@ class Antecedente extends Conexion {
 
     public function listarPorCliente(): array
     {
-        try {
-            $sql = "SELECT a.id_antecedente, a.cedulaCliente, a.id_tipo_antecedente,
-                           t.nom_tipo_antecedente, a.descripcion_antecedente
-                    FROM antecedentes a
-                    INNER JOIN tipo_antecedente t ON a.id_tipo_antecedente = t.id_tipo_antecedente
-                    WHERE a.cedulaCliente = :cedulaCliente
-                    ORDER BY t.nom_tipo_antecedente ASC";
-            $stmt = $this->pdo->prepare($sql);
-            $stmt->execute([':cedulaCliente' => $this->cedulaCliente]);
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
-        } catch (Exception $e) {
-            return [];
-        }
+        $sql = "SELECT a.id_antecedente, a.cedulaCliente, a.id_tipo_antecedente,
+                       t.nom_tipo_antecedente, a.descripcion_antecedente
+                FROM antecedentes a
+                INNER JOIN tipo_antecedente t ON a.id_tipo_antecedente = t.id_tipo_antecedente
+                WHERE a.cedulaCliente = :cedulaCliente
+                ORDER BY t.nom_tipo_antecedente ASC";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':cedulaCliente' => $this->cedulaCliente]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function eliminarPorCliente(): array

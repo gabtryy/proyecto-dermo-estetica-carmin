@@ -161,7 +161,7 @@ $(document).ready(function () {
                 $filaSinVentas.append($('<td>')
                     .addClass('text-center text-muted')
                     .text(respuesta.ok ? 'Todavía no hay ventas registradas.' : 'No se pudieron cargar las ventas.'));
-                for (var i = 1; i < 8; i++) {
+                for (var i = 1; i < 9; i++) {
                     $filaSinVentas.append($('<td>').html('&nbsp;'));
                 }
                 $tbody.append($filaSinVentas);
@@ -195,6 +195,7 @@ $(document).ready(function () {
                 $fila.append($('<td>').text(venta.productos));
                 $fila.append($('<td>').text('Bs ' + dinero(venta.totalVenta)));
                 $fila.append($('<td>').text(venta.nom_MetodoPago || '—'));
+                $fila.append($('<td>').text(venta.referencia || '—'));
                 $fila.append($('<td>').text(
                     venta.monto_pagado === null ? '—' : 'Bs ' + dinero(venta.monto_pagado)
                 ));
@@ -205,7 +206,7 @@ $(document).ready(function () {
             var $filaError = $('<tr>').append(
                 $('<td>').addClass('text-center text-danger').text('Error al consultar las ventas.')
             );
-            for (var i = 1; i < 8; i++) {
+            for (var i = 1; i < 9; i++) {
                 $filaError.append($('<td>').html('&nbsp;'));
             }
             $('#listaVentas').empty().append($filaError);
