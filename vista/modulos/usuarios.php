@@ -24,6 +24,7 @@
                             <th scope="col">Cédula</th>
                             <th scope="col">Usuario</th>
                             <th scope="col">Rol</th>
+                            <th scope="col">Acciones</th>
                         </tr>
                     </thead>
                     <tbody id="resultadoconsulta"></tbody>
@@ -44,6 +45,7 @@
                   data-confirmacion-registro
                   data-mensaje-confirmacion="La cédula del usuario no se puede cambiar después de crearlo. Verifica que sea correcta.">
                 <div class="modal-body">
+                    <input type="hidden" id="accionUsuario" name="accion" value="incluir">
                     <div class="mb-3">
                         <label class="form-label" for="cedula">Cédula</label>
                         <input class="form-control" type="text" id="cedula" name="cedula" inputmode="numeric" maxlength="10">
@@ -57,6 +59,7 @@
                     <div class="mb-3">
                         <label class="form-label" for="clave">Clave</label>
                         <input class="form-control" type="password" id="clave" name="clave" maxlength="255" autocomplete="new-password">
+                        <small class="form-text text-muted" id="ayudaClaveUsuario"></small>
                         <span class="form-text text-danger" id="sclave"></span>
                     </div>
                     <div>

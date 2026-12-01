@@ -143,8 +143,14 @@ function obtenerErroresEsteticista(telefono) {
         } else {
             var hoy = new Date();
             hoy.setHours(0, 0, 0, 0);
-            if (fecha > hoy) {
-                errores.fechaNacimiento = 'La fecha de nacimiento no puede ser futura.';
+            var edad = hoy.getFullYear() - fecha.getFullYear();
+            var antesDelCumpleanos = hoy.getMonth() < fecha.getMonth()
+                || (hoy.getMonth() === fecha.getMonth() && hoy.getDate() < fecha.getDate());
+            if (antesDelCumpleanos) {
+                edad--;
+            }
+            if (edad < 18 || edad > 70) {
+                errores.fechaNacimiento = 'La edad de la esteticista debe estar entre 18 y 70 años.';
             }
         }
     }

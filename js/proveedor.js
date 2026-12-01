@@ -173,7 +173,7 @@ $(document).ready(function () {
                 return 'El teléfono es obligatorio.';
             }
             var telefono = obtenerTelefono('prefijoTelefono', 'telefono', 'telefonoOriginal');
-            if (telefono === null || !/^04(?:12|13|14|16|24|26)\d{7}$/.test(telefono)) {
+            if (telefono === null || !/^04(?:12|14|16|24|26)\d{7}$/.test(telefono)) {
                 return 'Ingresa 7 dígitos después del prefijo seleccionado.';
             }
         }

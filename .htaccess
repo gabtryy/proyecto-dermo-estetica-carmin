@@ -1,0 +1,34 @@
+# Configuración de Apache para el hosting compartido.
+# Funciona igual en XAMPP y en InfinityFree.
+
+Options -Indexes
+DirectoryIndex index.php
+AddDefaultCharset UTF-8
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Evita acceder directamente a carpetas internas (el código PHP las usa
+    # desde el sistema de archivos, no por HTTP).
+    RewriteRule ^(modelo|controlador|vista|dompdf|Confg|deploy)(/|$) - [F,L]
+    RewriteRule ^\.git(/|$) - [F,L]
+</IfModule>
+
+# Bloquea archivos con credenciales, respaldos y documentación interna.
+<FilesMatch "(^\.|^config\.php$|^config\.example\.php$|.*\.(sql|env|ini|log|bak|lock)$|^README.*\.md$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>
+
+# Activa esta redirección cuando el certificado SSL ya esté emitido.
+# <IfModule mod_rewrite.c>
+#     RewriteCond %{HTTPS} off
+#     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# </IfModule>

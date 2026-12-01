@@ -243,10 +243,17 @@ function validarFechaNacimiento() {
 
         if (!fechaValida) {
             error = 'Ingrese una fecha válida.';
-        } else if (fechaIngresada < new Date(1950, 0, 1)) {
-            error = 'La fecha debe ser igual o posterior al 01/01/1950.';
-        } else if (fechaIngresada > hoy) {
-            error = 'La fecha de nacimiento no puede ser futura.';
+        } else {
+            var edad = hoy.getFullYear() - fechaIngresada.getFullYear();
+            var antesDelCumpleanos = hoy.getMonth() < fechaIngresada.getMonth()
+                || (hoy.getMonth() === fechaIngresada.getMonth()
+                    && hoy.getDate() < fechaIngresada.getDate());
+            if (antesDelCumpleanos) {
+                edad--;
+            }
+            if (edad < 12 || edad > 90) {
+                error = 'La edad del cliente debe estar entre 12 y 90 años.';
+            }
         }
     }
 

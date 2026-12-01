@@ -73,7 +73,7 @@
                         </div>
                         <div class="col-md-2">
                             <label class="form-label" for="cantidadVenta">Cantidad</label>
-                            <input class="form-control" type="number" id="cantidadVenta" min="1" value="1">
+                            <input class="form-control" type="number" id="cantidadVenta" min="1" step="1" inputmode="numeric" autocomplete="off" value="1">
                             <span class="form-text text-danger" id="scantidadVenta"></span>
                         </div>
                         <div class="col-md-3">

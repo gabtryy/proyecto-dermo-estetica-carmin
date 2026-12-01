@@ -114,7 +114,14 @@ $(document).ready(function () {
                 $fila.append($('<td>').text(producto.nombreProducto));
                 $fila.append($('<td>').text('Bs ' + dinero(precio)));
                 $fila.append($('<td>').append(
-                    $('<input>').attr({type: 'number', min: 1, max: stockDisponible(id)})
+                    $('<input>').attr({
+                        type: 'number',
+                        min: 1,
+                        max: stockDisponible(id),
+                        step: 1,
+                        inputmode: 'numeric',
+                        autocomplete: 'off'
+                    })
                         .addClass('form-control form-control-sm cantidad-carrito')
                         .attr('data-id', id)
                         .val(cantidad)
@@ -388,7 +395,19 @@ $(document).ready(function () {
         validarCampoVenta('cantidadVenta');
     });
 
-    $('#cantidadVenta').on('input change', function () {
+    $('#cantidadVenta').on('keydown', function (e) {
+        if (e.key.length === 1 && !/^\d$/.test(e.key) && !e.ctrlKey && !e.metaKey) {
+            e.preventDefault();
+        }
+    }).on('paste', function (e) {
+        e.preventDefault();
+        var pegado = (e.originalEvent.clipboardData || window.clipboardData).getData('text');
+        this.value = String(pegado).replace(/\D/g, '');
+    }).on('input change', function () {
+        var limpio = String(this.value || '').replace(/\D/g, '');
+        if (this.value !== limpio) {
+            this.value = limpio;
+        }
         validarCampoVenta('cantidadVenta');
     });
 
@@ -429,7 +448,20 @@ $(document).ready(function () {
         actualizarCarrito();
     });
 
-    $('#productosVenta').on('input', '.cantidad-carrito', function () {
+    $('#productosVenta').on('keydown', '.cantidad-carrito', function (e) {
+        if (e.key.length === 1 && !/^\d$/.test(e.key) && !e.ctrlKey && !e.metaKey) {
+            e.preventDefault();
+        }
+    }).on('paste', '.cantidad-carrito', function (e) {
+        e.preventDefault();
+        var pegado = (e.originalEvent.clipboardData || window.clipboardData).getData('text');
+        this.value = String(pegado).replace(/\D/g, '');
+        validarCantidadCarrito(this);
+    }).on('input', '.cantidad-carrito', function () {
+        var limpio = String(this.value || '').replace(/\D/g, '');
+        if (this.value !== limpio) {
+            this.value = limpio;
+        }
         validarCantidadCarrito(this);
     });
 

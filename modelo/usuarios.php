@@ -94,12 +94,50 @@ class Usuarios extends Conexion
 
     public function listar(): array
     {
-        $sql = "SELECT u.cedula, u.usuario, r.tipo_usuario AS rol
+        $sql = "SELECT u.cedula, u.usuario, u.rol AS id_rol, r.tipo_usuario AS rol
                 FROM usuario u
                 LEFT JOIN rol r ON r.id_rol = u.rol
                 ORDER BY u.usuario ASC";
         $stmt = $this->pdo->query($sql);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function modificar(string $cedula, string $usuario, string $clave, string $rol): string
+    {
+        if (!$this->existeCedula($cedula)) {
+            return 'no_existe';
+        }
+        if ($this->existeUsuarioDeOtro($usuario, $cedula)) {
+            return 'usuario_duplicado';
+        }
+
+        if ($clave === '') {
+            $sql = "UPDATE usuario SET usuario = :usuario, rol = :rol WHERE cedula = :cedula";
+            $parametros = [
+                ':usuario' => $usuario,
+                ':rol' => $rol,
+                ':cedula' => $cedula,
+            ];
+        } else {
+            $sql = "UPDATE usuario SET usuario = :usuario, clave = :clave, rol = :rol WHERE cedula = :cedula";
+            $parametros = [
+                ':usuario' => $usuario,
+                ':clave' => $clave,
+                ':rol' => $rol,
+                ':cedula' => $cedula,
+            ];
+        }
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($parametros);
+        return 'modificado';
+    }
+
+    public function eliminar(string $cedula): string
+    {
+        $stmt = $this->pdo->prepare("DELETE FROM usuario WHERE cedula = :cedula");
+        $stmt->execute([':cedula' => $cedula]);
+        return $stmt->rowCount() > 0 ? 'eliminado' : 'no_existe';
     }
 
     public function listarRoles(): array
@@ -119,6 +157,18 @@ class Usuarios extends Conexion
     {
         $stmt = $this->pdo->prepare("SELECT 1 FROM usuario WHERE usuario = :usuario LIMIT 1");
         $stmt->execute([':usuario' => $usuario]);
+        return (bool) $stmt->fetchColumn();
+    }
+
+    public function existeUsuarioDeOtro(string $usuario, string $cedula): bool
+    {
+        $stmt = $this->pdo->prepare(
+            "SELECT 1 FROM usuario WHERE usuario = :usuario AND cedula <> :cedula LIMIT 1"
+        );
+        $stmt->execute([
+            ':usuario' => $usuario,
+            ':cedula' => $cedula,
+        ]);
         return (bool) $stmt->fetchColumn();
     }
 

@@ -119,6 +119,8 @@ $(document).ready(function () {
                 min: 1,
                 max: 1000000,
                 step: 1,
+                inputmode: 'numeric',
+                autocomplete: 'off',
                 'aria-label': 'Sesiones que rinde una unidad de ' + producto.nombreProducto
             }).addClass('form-control form-control-sm rendimiento-producto-servicio')
                 .val(rendimiento)
@@ -140,6 +142,7 @@ $(document).ready(function () {
                 $('<div>').addClass('col-12')
                     .append($('<label>').addClass('form-label small mb-1').text('Sesiones que rinde 1 unidad'))
                     .append($rendimiento)
+                    .append($('<span>').addClass('form-text text-danger rendimiento-error'))
             );
             $panel.append($configuracion);
             $fila.append($panel);
@@ -157,8 +160,13 @@ $(document).ready(function () {
             if (rendimientoInvalido) {
                 valido = false;
                 $panel.find('.rendimiento-producto-servicio').toggleClass('is-invalid', rendimientoInvalido);
+                $panel.find('.rendimiento-error').text(
+                    'Ingresa un número entero mayor que cero y menor o igual a 1.000.000.'
+                );
                 return;
             }
+            $panel.find('.rendimiento-producto-servicio').removeClass('is-invalid');
+            $panel.find('.rendimiento-error').text('');
             productos[String($(this).val())] = {
                 rendimiento: Number(rendimiento)
             };
@@ -207,6 +215,20 @@ $(document).ready(function () {
         $('#equivalenciaUSDServicio').text(texto);
     }
 
+    $('#productosServicio').on('input change', '.rendimiento-producto-servicio', function () {
+        var $campo = $(this);
+        var $panel = $campo.closest('.border');
+        var rendimiento = String($campo.val() || '');
+        var invalido = !/^[1-9]\d*$/.test(rendimiento) || Number(rendimiento) > 1000000;
+
+        $campo.toggleClass('is-invalid', invalido);
+        $panel.find('.rendimiento-error').text(
+            invalido
+                ? 'Ingresa un número entero mayor que cero y menor o igual a 1.000.000.'
+                : ''
+        );
+    });
+
     $('#formulario_servicio').on('input change', 'input:not([type="hidden"]), textarea', function () {
         if (this.id === 'nombreServicio' || this.id === 'precio') {
             validarCampoServicio(this.id);
@@ -215,9 +237,7 @@ $(document).ready(function () {
             $(this).closest('.border').find('.rendimiento-producto-servicio')
                 .prop('disabled', !this.checked)
                 .toggleClass('is-invalid', false);
-        }
-        if ($(this).hasClass('rendimiento-producto-servicio')) {
-            $(this).removeClass('is-invalid');
+            $(this).closest('.border').find('.rendimiento-error').text('');
         }
         actualizarEquivalenciaUSD();
     });

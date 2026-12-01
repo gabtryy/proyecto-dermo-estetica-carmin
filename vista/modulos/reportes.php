@@ -38,18 +38,24 @@
                 <fieldset class="col-12">
                     <legend class="form-label fw-semibold">Datos que incluir</legend>
                     <div class="row g-2">
-                        <?php foreach ($columnasDisponibles as $columna => $etiqueta): ?>
-                            <div class="col-sm-6 col-lg-4 campo-reporte" data-tipo="<?= htmlspecialchars($tipoReporte, ENT_QUOTES, 'UTF-8') ?>">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" name="columnas[]"
-                                           id="columna-<?= htmlspecialchars($columna, ENT_QUOTES, 'UTF-8') ?>"
-                                           value="<?= htmlspecialchars($columna, ENT_QUOTES, 'UTF-8') ?>"
-                                           <?= in_array($columna, $columnasSeleccionadas, true) ? 'checked' : '' ?>>
-                                    <label class="form-check-label" for="columna-<?= htmlspecialchars($columna, ENT_QUOTES, 'UTF-8') ?>">
-                                        <?= htmlspecialchars($etiqueta, ENT_QUOTES, 'UTF-8') ?>
-                                    </label>
+                        <?php foreach ($columnasPorTipo as $tipo => $columnas): ?>
+                            <?php foreach ($columnas as $columna => $etiqueta): ?>
+                                <?php $idColumna = 'columna-' . $tipo . '-' . $columna; ?>
+                                <div class="col-sm-6 col-lg-4 campo-reporte"
+                                     data-tipo="<?= htmlspecialchars($tipo, ENT_QUOTES, 'UTF-8') ?>">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="columnas[]"
+                                               id="<?= htmlspecialchars($idColumna, ENT_QUOTES, 'UTF-8') ?>"
+                                               value="<?= htmlspecialchars($columna, ENT_QUOTES, 'UTF-8') ?>"
+                                               <?= $tipo === $tipoReporte
+                                                   ? (in_array($columna, $columnasSeleccionadas, true) ? 'checked' : '')
+                                                   : 'checked' ?>>
+                                        <label class="form-check-label" for="<?= htmlspecialchars($idColumna, ENT_QUOTES, 'UTF-8') ?>">
+                                            <?= htmlspecialchars($etiqueta, ENT_QUOTES, 'UTF-8') ?>
+                                        </label>
+                                    </div>
                                 </div>
-                            </div>
+                            <?php endforeach; ?>
                         <?php endforeach; ?>
                     </div>
                 </fieldset>

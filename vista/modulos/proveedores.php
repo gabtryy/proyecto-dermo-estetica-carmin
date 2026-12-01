@@ -123,7 +123,6 @@
                             <div class="input-group">
                                 <select class="form-select telefono-prefijo" id="prefijoTelefono" aria-label="Prefijo telefónico">
                                     <option value="0412">0412</option>
-                                    <option value="0413">0413</option>
                                     <option value="0414" selected>0414</option>
                                     <option value="0416">0416</option>
                                     <option value="0424">0424</option>
